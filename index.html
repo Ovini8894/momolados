@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feliz Dia dos Namorados ❤️</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❤️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rosa:       #ff5e7e;
+    --rosa-claro: #ff9eb3;
+    --vermelho:   #d61f4f;
+    --ouro:       #ffd166;
+    --ouro-claro: #ffe9a8;
+    --fundo-1:    #1c0512;
+    --fundo-2:    #45102c;
+    --texto:      #ffeef3;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html, body{ height:100%; }
+
+  body{
+    font-family:'Poppins', sans-serif;
+    color:var(--texto);
+    background: radial-gradient(120% 120% at 50% 0%, var(--fundo-2) 0%, var(--fundo-1) 70%);
+    overflow:hidden;
+  }
+
+  /* brilhos suaves de fundo */
+  body::before, body::after{
+    content:'';
+    position:fixed;
+    width:60vmin; height:60vmin;
+    border-radius:50%;
+    filter:blur(90px);
+    opacity:.22;
+    pointer-events:none;
+    z-index:0;
+  }
+  body::before{ background:var(--vermelho); top:-18vmin; left:-14vmin; }
+  body::after { background:var(--rosa);     bottom:-22vmin; right:-16vmin; }
+
+  /* ===== telas ===== */
+  .tela{
+    position:fixed; inset:0;
+    display:flex;
+    padding:24px;
+    overflow-y:auto;
+    opacity:0; visibility:hidden;
+    transition: opacity .9s ease, visibility 0s linear .9s;
+    z-index:1;
+  }
+  .tela.ativa{
+    opacity:1; visibility:visible;
+    transition: opacity .9s ease;
+  }
+  .miolo{
+    margin:auto;
+    text-align:center;
+    max-width:560px;
+    width:100%;
+  }
+
+  .tag{
+    font-size:.72rem;
+    letter-spacing:.24em;
+    text-transform:uppercase;
+    opacity:.75;
+  }
+  h1, h2{
+    font-family:'Dancing Script', cursive;
+    font-weight:700;
+    line-height:1.15;
+  }
+  h1{ font-size:clamp(2.2rem, 8vw, 3rem); margin:10px 0 26px; }
+  h2{ font-size:clamp(2rem, 7vw, 2.6rem); color:var(--rosa-claro); }
+
+  .sumir{
+    opacity:0 !important;
+    transform:translateY(-8px);
+    transition:.5s ease;
+    pointer-events:none;
+  }
+
+  /* ===== TELA 1 — coração que abre como janela ===== */
+  #tela1{
+    transform-origin:50% 46%;          /* ponto do zoom = miolo do coração */
+    transition: transform 1.6s cubic-bezier(.66,0,.84,0), opacity 1.2s ease .4s;
+  }
+  #tela1.zoomar{
+    transform:scale(22);
+    opacity:0;
+    pointer-events:none;
+  }
+
+  /* palco do coração (com profundidade 3D) */
+  .coracao-cena{
+    position:relative;
+    width:min(74vw, 310px);
+    aspect-ratio:1 / 1;
+    margin:0 auto 34px;
+    perspective:1000px;
+  }
+  .coracao-cena.flutua{ animation:flutuar 4s ease-in-out infinite; }
+  @keyframes flutuar{
+    0%,100%{ transform:translateY(0); }
+    50%{ transform:translateY(-10px); }
+  }
+
+  /* luz que mora dentro do coração */
+  .luz-interna{
+    position:absolute; inset:0; margin:auto;
+    width:46%; height:46%;
+    border-radius:50%;
+    background:radial-gradient(circle,
+                #ffffff 0%, var(--ouro-claro) 32%,
+                rgba(255,170,90,.55) 58%, transparent 76%);
+    filter:blur(5px);
+    opacity:0;
+    transform:scale(.35);
+    transition:opacity 1s ease, transform 1.3s ease;
+    z-index:1;
+  }
+  .coracao-cena.abrir .luz-interna{
+    opacity:1;
+    transform:scale(1.25);
+    animation:pulsoLuz 1.8s ease-in-out .4s infinite alternate;
+  }
+  @keyframes pulsoLuz{
+    from{ filter:blur(5px)  brightness(1);   }
+    to  { filter:blur(11px) brightness(1.35); }
+  }
+
+  /* raios de sol saindo do miolo */
+  .raios{
+    position:absolute; inset:-25%;
+    background:repeating-conic-gradient(from 0deg,
+                rgba(255,235,180,0) 0deg 7deg,
+                rgba(255,235,180,.40) 7deg 13deg);
+    border-radius:50%;
+    opacity:0;
+    transform:scale(.3);
+    transition:opacity 1.1s ease, transform 1.3s ease;
+    z-index:0;
+    mix-blend-mode:screen;
+    -webkit-mask:radial-gradient(circle, #000 8%, transparent 62%);
+            mask:radial-gradient(circle, #000 8%, transparent 62%);
+  }
+  .coracao-cena.abrir .raios{
+    opacity:.85;
+    transform:scale(1);
+    animation:girarRaios 16s linear infinite;
+  }
+  @keyframes girarRaios{ to{ transform:scale(1) rotate(360deg); } }
+
+  /* as duas metades do coração = as "portas" da janela */
+  .porta{
+    position:absolute; top:0;
+    width:50%; height:100%;
+    overflow:hidden;
+    z-index:2;
+    backface-visibility:hidden;
+    transition:transform 1.25s cubic-bezier(.5,0,.18,1), filter 1.25s ease;
+    filter:drop-shadow(0 16px 30px rgba(214,31,79,.45));
+  }
+  .porta svg{
+    position:absolute; top:0;
+    width:200%; height:auto;
+    display:block;
+  }
+  .porta-esq{ left:0;  transform-origin:left  center; }
+  .porta-dir{ right:0; transform-origin:right center; }
+  .porta-esq svg{ left:0;     }
+  .porta-dir svg{ left:-100%; }
+
+  .coracao-cena.abrir .porta-esq{ transform:rotateY(-125deg); filter:brightness(.7); }
+  .coracao-cena.abrir .porta-dir{ transform:rotateY( 125deg); filter:brightness(.7); }
+
+  /* fininha linha de luz na fenda central */
+  .fenda{
+    position:absolute; top:8%; bottom:8%; left:50%;
+    width:3px; margin-left:-1.5px;
+    border-radius:2px;
+    background:linear-gradient(var(--ouro-claro), #fff, var(--ouro-claro));
+    opacity:0;
+    filter:blur(1px);
+    transition:opacity .5s ease;
+    z-index:3;
+  }
+  .coracao-cena.abrindo .fenda{ opacity:.9; }
+  .coracao-cena.abrir   .fenda{ opacity:0; }
+
+  /* botões */
+  .botoes{
+    display:flex;
+    gap:18px;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'Poppins', sans-serif;
+    font-size:1.05rem;
+    font-weight:600;
+    padding:14px 40px;
+    border-radius:999px;
+    border:none;
+    cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn-sim{
+    color:#fff;
+    background:linear-gradient(135deg, var(--rosa), var(--vermelho));
+    box-shadow:0 10px 26px rgba(214,31,79,.5);
+    animation:batida 1.6s ease-in-out infinite;
+  }
+  @keyframes batida{
+    0%,100%{ transform:scale(1); } 50%{ transform:scale(1.07); }
+  }
+  .btn-nao{
+    color:var(--texto);
+    background:transparent;
+    border:1.5px solid rgba(255,255,255,.4);
+    transition: left .18s ease, top .18s ease;
+    will-change: left, top;
+  }
+
+  /* ===== TELA 2 — foto + contador ===== */
+  .polaroid{
+    display:inline-block;
+    background:#fff;
+    padding:10px 10px 16px;
+    border-radius:6px;
+    transform:rotate(-3deg);
+    box-shadow:0 18px 40px rgba(0,0,0,.5);
+    margin-bottom:28px;
+  }
+  .polaroid img{
+    display:block;
+    width:min(66vw, 270px);
+    max-height:44vh;
+    object-fit:cover;
+    border-radius:3px;
+  }
+  .foto-fallback{
+    display:none;
+    width:min(66vw, 270px);
+    height:300px;
+    place-items:center;
+    font-size:64px;
+    border-radius:3px;
+    background:linear-gradient(160deg, var(--rosa-claro), var(--vermelho));
+  }
+
+  .contador{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:22px 0 34px;
+  }
+  .bloco{
+    min-width:62px;
+    padding:12px 8px;
+    border-radius:14px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.13);
+    backdrop-filter:blur(6px);
+  }
+  .bloco b{
+    display:block;
+    font-size:1.55rem;
+    font-weight:600;
+    font-variant-numeric:tabular-nums;
+  }
+  .bloco span{
+    font-size:.66rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    opacity:.8;
+  }
+
+  /* ===== TELA 3 — carta + chuva de corações ===== */
+  .cartinha{
+    position:relative;
+    z-index:2;
+    background:rgba(22,4,13,.55);
+    border:1px solid rgba(255,255,255,.13);
+    backdrop-filter:blur(8px);
+    border-radius:20px;
+    padding:30px 24px;
+    line-height:1.85;
+    font-size:1.03rem;
+    text-align:left;
+  }
+  .assinatura{
+    font-family:'Dancing Script', cursive;
+    font-size:2.1rem;
+    color:var(--ouro);
+    text-align:right;
+    margin-top:20px;
+  }
+
+  .coracao-caindo{
+    position:fixed;
+    top:-8vh;
+    z-index:1;
+    pointer-events:none;
+    opacity:.9;
+    animation:cair linear forwards;
+    will-change:transform;
+  }
+  @keyframes cair{
+    to{ transform:translateY(118vh) rotate(28deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01s !important; transition-duration:.2s !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ TELA 1 — o coração embrulhado ============ -->
+<section id="tela1" class="tela ativa">
+  <div class="miolo">
+    <div class="cabeca1">
+      <p class="tag">12 de junho • Dia dos Namorados</p>
+      <h1>Quer abrir meu coração?</h1>
+    </div>
+
+    <div class="coracao-cena flutua" id="cena">
+
+      <!-- luz e raios que ficam atrás das portas -->
+      <div class="raios"></div>
+      <div class="luz-interna"></div>
+
+      <!-- metade esquerda do coração (porta) -->
+      <div class="porta porta-esq">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gradEsq" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%"  stop-color="#ff7d96"/>
+              <stop offset="55%" stop-color="#e83563"/>
+              <stop offset="100%" stop-color="#b3123f"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#gradEsq)"
+            d="M50,30 C50,24 44,15 32,15 C18,15 10,26 10,38 C10,56 30,71 50,86 C70,71 90,56 90,38 C90,26 82,15 68,15 C56,15 50,24 50,30 Z"/>
+          <ellipse cx="32" cy="29" rx="11" ry="7" fill="#ffffff" opacity=".22" transform="rotate(-22 32 29)"/>
+        </svg>
+      </div>
+
+      <!-- metade direita do coração (porta) -->
+      <div class="porta porta-dir">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="gradDir" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%"  stop-color="#ff7d96"/>
+              <stop offset="55%" stop-color="#e83563"/>
+              <stop offset="100%" stop-color="#b3123f"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#gradDir)"
+            d="M50,30 C50,24 44,15 32,15 C18,15 10,26 10,38 C10,56 30,71 50,86 C70,71 90,56 90,38 C90,26 82,15 68,15 C56,15 50,24 50,30 Z"/>
+        </svg>
+      </div>
+
+      <!-- risquinho de luz na junção -->
+      <div class="fenda"></div>
+
+    </div>
+
+    <div class="botoes" id="botoes">
+      <button class="btn btn-sim" id="btnSim">Sim ❤️</button>
+      <button class="btn btn-nao" id="btnNao">Não</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TELA 2 — foto + contador ============ -->
+<section id="tela2" class="tela">
+  <div class="miolo">
+    <div class="polaroid">
+      <img src="momolados.jpeg" alt="Nós dois" id="fotoCasal">
+      <div class="foto-fallback" id="fotoFallback">❤️</div>
+    </div>
+
+    <h2>Eu te amo há</h2>
+
+    <div class="contador">
+      <div class="bloco"><b id="vAnos">0</b><span id="lAnos">anos</span></div>
+      <div class="bloco"><b id="vDias">0</b><span id="lDias">dias</span></div>
+      <div class="bloco"><b id="vHoras">0</b><span>horas</span></div>
+      <div class="bloco"><b id="vMin">0</b><span>min</span></div>
+      <div class="bloco"><b id="vSeg">0</b><span>seg</span></div>
+    </div>
+
+    <button class="btn btn-sim" id="btnContinuar">E tem mais... 💌</button>
+  </div>
+</section>
+
+<!-- ============ TELA 3 — a carta ============ -->
+<section id="tela3" class="tela">
+  <div class="miolo">
+    <div class="cartinha">
+      <p> Fiz essa homenagem só pra te dizer que você é a cor que colore meus dias,
+      traz paz e conforto pra minha vida e me torna um Vinícius melhor todo dia.
+      Muito obrigado por ser quem é pra mim. Eu te amo com a minha alma, minha princesa.</p>
+      <p class="assinatura">Um beijo, Momolado</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  // ---------- referências ----------
+  const tela1  = document.getElementById('tela1');
+  const tela2  = document.getElementById('tela2');
+  const tela3  = document.getElementById('tela3');
+  const btnSim = document.getElementById('btnSim');
+  const btnNao = document.getElementById('btnNao');
+  const cena   = document.getElementById('cena');
+
+  // ---------- botão "Não" que foge ----------
+  function fugir(){
+    btnNao.style.position = 'fixed';
+    const maxX = window.innerWidth  - btnNao.offsetWidth  - 16;
+    const maxY = window.innerHeight - btnNao.offsetHeight - 16;
+    btnNao.style.left = Math.max(8, Math.random() * maxX) + 'px';
+    btnNao.style.top  = Math.max(8, Math.random() * maxY) + 'px';
+  }
+  btnNao.addEventListener('mouseenter', fugir);            // desktop: foge antes do clique
+  btnNao.addEventListener('click', fugir);                 // garantia
+  btnNao.addEventListener('touchstart', (e) => {           // celular: foge no toque
+    e.preventDefault();
+    fugir();
+  }, { passive:false });
+
+  // ---------- "Sim": o coração abre como janela e dá zoom na luz ----------
+  let abrindo = false;
+  btnSim.addEventListener('click', () => {
+    if (abrindo) return;
+    abrindo = true;
+
+    btnNao.style.display = 'none';
+    btnSim.classList.add('sumir');
+    document.querySelector('.cabeca1').classList.add('sumir');
+    cena.classList.remove('flutua');                 // para de boiar para a cena ficar firme
+
+    setTimeout(() => cena.classList.add('abrindo'), 250);   // 1. fendinha de luz aparece
+
+    setTimeout(() => cena.classList.add('abrir'), 500);     // 2. o coração abre como janela + luz
+
+    setTimeout(() => {                                       // 3. zoom pra dentro da luz
+      tela1.classList.add('zoomar');
+      tela2.classList.add('ativa');
+    }, 1800);
+
+    setTimeout(() => tela1.classList.remove('ativa'), 3550); // 4. tira a tela 1 de cena
+  });
+
+  // ---------- contador desde 18/10/2024 ----------
+  const inicioNamoro = new Date(2024, 10, 18, 0, 0, 0); // mês 9 = outubro (começa do 0)
+
+  function atualizarContador(){
+    const agora = new Date();
+
+    // anos completos (respeitando o dia do aniversário de namoro)
+    let anos = agora.getFullYear() - inicioNamoro.getFullYear();
+    let ultimoAniversario = new Date(inicioNamoro);
+    ultimoAniversario.setFullYear(inicioNamoro.getFullYear() + anos);
+    if (ultimoAniversario > agora){
+      anos--;
+      ultimoAniversario.setFullYear(inicioNamoro.getFullYear() + anos);
+    }
+
+    // o que sobra depois dos anos completos
+    let resto = agora - ultimoAniversario; // em milissegundos
+    const dias  = Math.floor(resto / 86400000);
+    const horas = Math.floor(resto / 3600000) % 24;
+    const min   = Math.floor(resto / 60000)   % 60;
+    const seg   = Math.floor(resto / 1000)    % 60;
+
+    document.getElementById('vAnos').textContent  = anos;
+    document.getElementById('vDias').textContent  = dias;
+    document.getElementById('vHoras').textContent = String(horas).padStart(2,'0');
+    document.getElementById('vMin').textContent   = String(min).padStart(2,'0');
+    document.getElementById('vSeg').textContent   = String(seg).padStart(2,'0');
+    document.getElementById('lAnos').textContent  = anos === 1 ? 'ano' : 'anos';
+    document.getElementById('lDias').textContent  = dias === 1 ? 'dia' : 'dias';
+  }
+  atualizarContador();
+  setInterval(atualizarContador, 1000);
+
+  // ---------- tela 2 -> tela 3 ----------
+  document.getElementById('btnContinuar').addEventListener('click', () => {
+    tela2.classList.remove('ativa');
+    tela3.classList.add('ativa');
+    iniciarChuva();
+  });
+
+  // ---------- chuva de corações ----------
+  const EMOJIS = ['❤️','💖','💗','💕','💘'];
+  let chuvaLigada = false;
+
+  function criarCoracao(){
+    const c = document.createElement('span');
+    c.className = 'coracao-caindo';
+    c.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+    c.style.left = Math.random() * 96 + 'vw';
+    c.style.fontSize = (14 + Math.random() * 26) + 'px';
+    c.style.animationDuration = (4 + Math.random() * 5) + 's';
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 10000); // limpa pra não pesar a página
+  }
+
+  function iniciarChuva(){
+    if (chuvaLigada) return;
+    chuvaLigada = true;
+    for (let i = 0; i < 10; i++) setTimeout(criarCoracao, i * 220); // rajada inicial
+    setInterval(criarCoracao, 320);
+  }
+
+  // ---------- se a foto.jpg não existir, mostra um coração no lugar ----------
+  const foto = document.getElementById('fotoCasal');
+  foto.addEventListener('error', () => {
+    foto.style.display = 'none';
+    document.getElementById('fotoFallback').style.display = 'grid';
+  });
+</script>
+</body>
+</html>
